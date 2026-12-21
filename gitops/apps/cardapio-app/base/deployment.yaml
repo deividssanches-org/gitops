@@ -1,0 +1,108 @@
+# cardapio_app e __IMAGE__ são trocados pelo workflow.
+# O namespace e os Secrets (cardapio_app-env e regcred) também são criados por ele.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: cardapio-ingress
+  namespace: cardapio
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - cardapio.mac.test
+      # Se tiver um certificado próprio (ex.: mkcert), descomente a linha abaixo:
+      # secretName: cardapio-mac-test-tls
+  rules:
+    - host: cardapio-dev.mac.test
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: cardapio-app  
+                port:
+                  number: 8080
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: cardapio-app-data-pv
+spec:
+  capacity:
+    storage: 50Mi
+  accessModes: ["ReadWriteOnce"]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: ""
+  hostPath:
+    path: /data/cardapio-app
+    type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: cardapio-app-data
+spec:
+  storageClassName: ""
+  volumeName: cardapio-app-data-pv
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 50Mi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cardapio-app
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate            # o banco H2 em arquivo não aceita duas instâncias
+  selector:
+    matchLabels:
+      app: cardapio-app
+  template:
+    metadata:
+      labels:
+        app: cardapio-app
+    spec:
+      imagePullSecrets:
+        - name: ghcr-secret
+      containers:
+        - name: cardapio-app
+          image: ghcr.io/deividssanches-org/cardapio-app:TAG
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - secretRef:
+                name: cardapio-app-env
+          volumeMounts:
+            - name: dados
+              mountPath: /app/data
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 5
+      volumes:
+        - name: dados
+          persistentVolumeClaim:
+            claimName: cardapio-app-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cardapio-app
+spec:
+  type: NodePort
+  selector:
+    app: cardapio-app
+  ports:
+    - port: 8080
+      targetPort: 8080
+      #nodePort: 30080   # porta de acesso (entre 30000 e 32767)
