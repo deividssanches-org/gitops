@@ -5,4 +5,4 @@ resources:
   - ../../base
 images:
   - name: ghcr.io/deividssanches-org/cardapio-app
-    newTag: cardapio-app-v0.0.1-rc.3    # o workflow troca esta linha
+    newTag: cardapio-app-develop   # o workflow troca esta linha

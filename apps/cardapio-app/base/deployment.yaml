@@ -73,7 +73,7 @@ spec:
         - name: ghcr-secret
       containers:
         - name: cardapio-app
-          image: ghcr.io/deividssanches-org/cardapio-app:TAG
+          #image: ghcr.io/deividssanches-org/cardapio-app:TAG
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
