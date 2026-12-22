@@ -42,4 +42,4 @@ patches:
         value: validate
       - op: replace
         path: /data/DB_URL
-        value: "jdbc:postgresql://postgres.postgres.svc.cluster.local:5432/cardapio-dev"                                
+        value: jdbc:postgresql://postgres.postgres.svc.cluster.local:5432/cardapio-dev                            
