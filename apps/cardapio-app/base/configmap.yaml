@@ -6,3 +6,4 @@ metadata:
 data:
   DB_URL: "jdbc:postgresql://postgres.postgres.svc.cluster.local:5432/cardapio"
   DB_DDL_AUTO: "update"
+  RESTAURANTE_NOME: Restaurante da Naia
