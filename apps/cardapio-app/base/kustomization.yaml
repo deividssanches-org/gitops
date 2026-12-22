@@ -4,4 +4,6 @@ kind: Kustomization
 resources:
   - deployment.yaml
   - ingress.yaml
+  - secret.yaml
+  - configmap.yaml
   # adicione os demais arquivos YAML que estão na pasta base

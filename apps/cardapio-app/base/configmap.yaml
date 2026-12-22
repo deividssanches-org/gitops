@@ -1,8 +1,9 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: cardapio-app-config
+  name: cardapio-app-env
   namespace: cardapio-app
 data:
   DB_URL: "jdbc:postgresql://postgres.postgres.svc.cluster.local:5432/cardapio"
   DB_DDL_AUTO: "update"
+  DB_USERNAME: "cardapio_admin"  
