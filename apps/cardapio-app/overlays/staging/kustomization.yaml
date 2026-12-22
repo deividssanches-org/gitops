@@ -20,6 +20,31 @@ patches:
       - op: replace
         path: /spec/tls/0/hosts/0
         value: cardapio-stg.mac.test    
+        - target:
+      kind: Secret
+      name: cardapio-app-env
+      namespace: cardapio-app
+  - target:
+      kind: Secret
+      name: cardapio-app-env
+      namespace: cardapio-app
+    patch: |-
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: cardapio-app-env
+      stringData:
+        DB_PASSWORD: "123456"    
+
+  - target:
+      kind: ConfigMap
+      name: cardapio-app-config
+      namespace: cardapio-app
+    patch: |-
       - op: replace
-        path: /spec/replicas
-        value: 1            
+        path: /data/DB_DDL_AUTO
+        value: update
+      - op: replace
+        path: /data/DB_URL
+        value: jdbc:postgresql://postgres.postgres.svc.cluster.local:5432/cardapio-stg                            
+                     
