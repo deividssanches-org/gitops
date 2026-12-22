@@ -30,4 +30,16 @@ patches:
       metadata:
         name: cardapio-app-env
       stringData:
-        DB_PASSWORD: "12345678"               
+        DB_PASSWORD: "12345678"    
+
+  - target:
+      kind: ConfigMap
+      name: cardapio-app-config
+      namespace: cardapio-app
+    patch: |-
+      - op: replace
+        path: /data/DB_DDL_AUTO
+        value: validate
+      - op: replace
+        path: DB_URL: 
+        value: "jdbc:postgresql://postgres.postgres.svc.cluster.local:5432/cardapio-dev"                                
