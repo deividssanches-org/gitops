@@ -6,3 +6,5 @@ resources:
 images:
   - name: ghcr.io/deividssanches-org/cardapio-app
     newTag: cardapio-app-develop   # o workflow troca esta linha
+
+namePrefix: dev-

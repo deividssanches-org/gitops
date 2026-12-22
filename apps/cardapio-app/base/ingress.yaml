@@ -1,0 +1,26 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: cardapio-ingress
+  namespace: cardapio
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - cardapio.mac.test
+      # Se tiver um certificado próprio (ex.: mkcert), descomente a linha abaixo:
+      # secretName: cardapio-mac-test-tls
+  rules:
+    - host: cardapio.mac.test
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: cardapio-app  
+                port:
+                  number: 8080

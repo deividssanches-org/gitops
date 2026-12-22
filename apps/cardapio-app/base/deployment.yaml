@@ -1,32 +1,5 @@
 # cardapio_app e __IMAGE__ são trocados pelo workflow.
 # O namespace e os Secrets (cardapio_app-env e regcred) também são criados por ele.
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: cardapio-ingress
-  namespace: cardapio
-  annotations:
-    traefik.ingress.kubernetes.io/router.entrypoints: websecure
-    traefik.ingress.kubernetes.io/router.tls: "true"
-spec:
-  ingressClassName: traefik
-  tls:
-    - hosts:
-        - cardapio.mac.test
-      # Se tiver um certificado próprio (ex.: mkcert), descomente a linha abaixo:
-      # secretName: cardapio-mac-test-tls
-  rules:
-    - host: cardapio-dev.mac.test
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: cardapio-app  
-                port:
-                  number: 8080
----
 apiVersion: v1
 kind: PersistentVolume
 metadata:
@@ -73,7 +46,7 @@ spec:
         - name: ghcr-secret
       containers:
         - name: cardapio-app
-          #image: ghcr.io/deividssanches-org/cardapio-app:TAG
+          image: ghcr.io/deividssanches-org/cardapio-app:TAG
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
