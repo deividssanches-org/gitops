@@ -20,10 +20,7 @@ patches:
       - op: replace
         path: /spec/tls/0/hosts/0
         value: cardapio-stg.mac.test    
-        - target:
-      kind: Secret
-      name: cardapio-app-env
-      namespace: cardapio-app
+
   - target:
       kind: Secret
       name: cardapio-app-env
