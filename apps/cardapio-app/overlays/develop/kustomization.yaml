@@ -22,7 +22,7 @@ patches:
         value: cardapio-dev.mac.test   
   - target:
       kind: Secret
-      name: cardapio-app-secret
+      name: cardapio-app-env
       namespace: cardapio-app
     patch: |-
       apiVersion: v1
