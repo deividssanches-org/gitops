@@ -41,5 +41,5 @@ patches:
         path: /data/DB_DDL_AUTO
         value: validate
       - op: replace
-        path: DB_URL: 
+        path: /data/DB_URL
         value: "jdbc:postgresql://postgres.postgres.svc.cluster.local:5432/cardapio-dev"                                
