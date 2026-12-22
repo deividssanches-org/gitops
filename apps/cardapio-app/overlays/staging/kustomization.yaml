@@ -20,3 +20,6 @@ patches:
       - op: replace
         path: /spec/tls/0/hosts/0
         value: cardapio-stg.mac.test    
+      - op: replace
+        path: /spec/replicas
+        value: 1            
