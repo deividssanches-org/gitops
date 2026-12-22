@@ -34,7 +34,8 @@ patches:
       metadata:
         name: cardapio-app-env
       stringData:
-        DB_PASSWORD: "123456"    
+        DB_USERNAME: "cardapio-admin-stg"
+        DB_PASSWORD: "admin1234"    
 
   - target:
       kind: ConfigMap
