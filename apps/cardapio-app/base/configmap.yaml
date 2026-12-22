@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: cardapio-app-env
+  name: cardapio-app-config
   namespace: cardapio-app
 data:
   DB_URL: "jdbc:postgresql://postgres.postgres.svc.cluster.local:5432/cardapio"

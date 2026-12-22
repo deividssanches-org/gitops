@@ -19,4 +19,18 @@ patches:
         value: cardapio-dev.mac.test
       - op: replace
         path: /spec/tls/0/hosts/0
-        value: cardapio-dev.mac.test        
+        value: cardapio-dev.mac.test
+      - op: replace
+        path: /spec/replicas
+        value: 1         
+  - target:
+      kind: Secret
+      name: cardapio-app-secret
+      namespace: cardapio-app
+    patch: |-
+      apiVersion: v1
+      kind: Secret
+      metadata:
+        name: cardapio-app-env
+      stringData:
+        DB_PASSWORD: "12345678"               
