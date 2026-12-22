@@ -8,3 +8,15 @@ images:
     newTag: cardapio-app-v0.0.1-rc.3    # o workflow troca esta linha
 
 namePrefix: stg-
+
+patches:
+  - target:
+      kind: Ingress
+      name: cardapio-ingress # <-- Substitua pelo metadata.name real do seu Ingress
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: cardapio-stg.mac.test
+      - op: replace
+        path: /spec/tls/0/hosts/0
+        value: cardapio-stg.mac.test    
