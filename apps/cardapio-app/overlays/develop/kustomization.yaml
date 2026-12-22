@@ -5,6 +5,15 @@ resources:
   - ../../base
 images:
   - name: ghcr.io/deividssanches-org/cardapio-app
-    newTag: cardapio-app-develop   # o workflow troca esta linha
+    newTag: develop   # o workflow troca esta linha
 
 namePrefix: dev-
+
+patches:
+  - target:
+      kind: Ingress
+      name: cardapio-ingress # <-- Substitua pelo metadata.name real do seu Ingress
+    patch: |-
+      - op: replace
+        path: /spec/rules/0/host
+        value: cardapio-dev.mac.test
