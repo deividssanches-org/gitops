@@ -30,7 +30,7 @@ patches:
       metadata:
         name: cardapio-app-env
       stringData:
-        DB_USERNAME: "cardapio-admin"
+        DB_USERNAME: "cardapio_admin"
         DB_PASSWORD: "123456"    
 
   - target:
