@@ -43,4 +43,7 @@ patches:
         value: update
       - op: replace
         path: /data/DB_URL
-        value: jdbc:postgresql://postgres.postgres.svc.cluster.local:5432/cardapio-dev                            
+        value: jdbc:postgresql://postgres.postgres.svc.cluster.local:5432/cardapio-dev
+      - op: replace
+        path: /data/RESTAURANTE_NOME
+        value: "Restaurante da Naia"                                    
