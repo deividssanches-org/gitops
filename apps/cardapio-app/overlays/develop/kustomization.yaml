@@ -5,7 +5,7 @@ resources:
   - ../../base
 images:
   - name: ghcr.io/deividssanches-org/cardapio-app
-    newTag: develop-b3635f4
+    newTag: develop-c920d35
 
 namePrefix: dev-
 
