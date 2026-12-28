@@ -2,11 +2,8 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: cardapio-ingress
-  namespace: cardapio
   annotations:
-    # Evita erro 413 (Request Entity Too Large) ao fazer upload de fotos no cardapio-app
     nginx.ingress.kubernetes.io/proxy-body-size: "20m"
-    # Desativa redirecionamento forçado para HTTPS no ambiente local
     nginx.ingress.kubernetes.io/ssl-redirect: "false"
 spec:
   ingressClassName: nginx
