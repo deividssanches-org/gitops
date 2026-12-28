@@ -11,7 +11,7 @@ spec:
   persistentVolumeReclaimPolicy: Retain
   storageClassName: ""
   hostPath:
-    path: /data/cardapio-app
+    path: /var/lib/rancher/k3s/cardapio-app-data
     type: DirectoryOrCreate
 ---
 apiVersion: v1
@@ -44,13 +44,19 @@ spec:
     spec:
       imagePullSecrets:
         - name: ghcr-secret
+      initContainers:
+        - name: fix-upload-permissions
+          image: busybox:1.36
+          command: ["sh", "-c", "mkdir -p /app/data/uploads && chmod -R 777 /app/data"]
+          volumeMounts:
+            - name: dados
+              mountPath: /app/data
       containers:
         - name: cardapio-app
           image: ghcr.io/deividssanches-org/cardapio-app:TAG
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
-
           envFrom:
             - configMapRef:
                 name: cardapio-app-config
