@@ -1,0 +1,163 @@
+# Provisiona usuario, senha e database do PostgreSQL do ambiente.
+#
+# Roda como hook PreSync do ArgoCD: antes de sincronizar a aplicacao, garante
+# que a role (DB_USERNAME/DB_PASSWORD do Secret cardapio-app-env) e o database
+# (extraido do DB_URL do ConfigMap cardapio-app-config) existem no PostgreSQL
+# comum do namespace postgres. E idempotente: rodar de novo apenas reafirma
+# LOGIN, senha, owner e privilegios. Trocar a senha no Secret da app e fazer
+# um novo sync atualiza a senha no Postgres.
+#
+# Pre-requisito manual (uma vez por namespace da aplicacao): Secret
+# postgres-admin com a credencial administrativa do PostgreSQL, chaves
+# POSTGRES_USER e POSTGRES_PASSWORD. Esse Secret NAO fica no git; ver README.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: cardapio-app-db-provision
+  labels:
+    app: cardapio-app
+    component: db-provision
+  annotations:
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 300
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels:
+        app: cardapio-app
+        component: db-provision
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999 # usuario postgres da imagem oficial
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: db-provision
+          image: postgres:16
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
+          env:
+            - name: HOME
+              value: /tmp
+            - name: PGHOST
+              value: postgres.postgres.svc.cluster.local
+            - name: PGPORT
+              value: "5432"
+            # Database do ambiente vem do DB_URL ja configurado no ConfigMap.
+            - name: DB_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: cardapio-app-config
+                  key: DB_URL
+            # Usuario/senha da aplicacao: os mesmos que o app usa para conectar.
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: cardapio-app-env
+                  key: DB_USERNAME
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: cardapio-app-env
+                  key: DB_PASSWORD
+            # Credencial administrativa, criada manualmente em cada namespace
+            # (fora do git). O nome nao e renomeado pelo namePrefix dos
+            # overlays porque este Secret nao faz parte dos recursos do Kustomize.
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-admin
+                  key: POSTGRES_USER
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-admin
+                  key: POSTGRES_PASSWORD
+          command: ["sh", "-eu", "-c"]
+          args:
+            - |
+              # Sem set -x: senhas nunca podem aparecer no log do Job.
+
+              # Extrai o nome do database do DB_URL (jdbc:postgresql://host:porta/<db>).
+              DB_NAME=${DB_URL##*/}
+              DB_NAME=${DB_NAME%%\?*}
+
+              # Validacao restrita dos identificadores antes de qualquer uso em SQL.
+              # Aceita apenas minusculas, digitos, underscore e hifen, comecando
+              # por letra (padrao dos ambientes: cardapio-dev, cardapio_admin...).
+              valida_identificador() {
+                case "$1" in
+                  [a-z]*[!a-z0-9_-]* | [!a-z]* | "")
+                    echo "Identificador invalido: '$1'" >&2
+                    exit 1
+                    ;;
+                esac
+                if [ "${#1}" -gt 63 ]; then
+                  echo "Identificador longo demais: '$1'" >&2
+                  exit 1
+                fi
+              }
+              valida_identificador "$DB_NAME"
+              valida_identificador "$DB_USERNAME"
+
+              echo "Provisionando database '$DB_NAME' para o usuario '$DB_USERNAME'..."
+
+              # Espera o PostgreSQL aceitar conexoes (ate ~60s).
+              tentativas=0
+              until pg_isready -q; do
+                tentativas=$((tentativas + 1))
+                if [ "$tentativas" -ge 30 ]; then
+                  echo "PostgreSQL nao respondeu em $PGHOST:$PGPORT" >&2
+                  exit 1
+                fi
+                sleep 2
+              done
+
+              # Cria a role e o database se nao existirem e reafirma senha,
+              # owner e privilegios. Literais vao por :'var' e identificadores
+              # por :"var" do psql, sem interpolacao direta no SQL.
+              psql -v ON_ERROR_STOP=1 --no-psqlrc \
+                -v app_user="$DB_USERNAME" \
+                -v app_db="$DB_NAME" \
+                -d postgres <<'SQL'
+              \getenv app_password DB_PASSWORD
+              SELECT format('CREATE ROLE %I LOGIN PASSWORD %L', :'app_user', :'app_password')
+              WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = :'app_user') \gexec
+              ALTER ROLE :"app_user" WITH LOGIN PASSWORD :'app_password';
+              SELECT format('CREATE DATABASE %I OWNER %I', :'app_db', :'app_user')
+              WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = :'app_db') \gexec
+              ALTER DATABASE :"app_db" OWNER TO :"app_user";
+              GRANT ALL PRIVILEGES ON DATABASE :"app_db" TO :"app_user";
+              SQL
+
+              # Garante acesso ao schema public dentro do database do ambiente
+              # (no PostgreSQL 15+ ele pertence a pg_database_owner).
+              psql -v ON_ERROR_STOP=1 --no-psqlrc \
+                -v app_user="$DB_USERNAME" \
+                -d "$DB_NAME" <<'SQL'
+              GRANT ALL ON SCHEMA public TO :"app_user";
+              SQL
+
+              echo "Database '$DB_NAME' pronto para o usuario '$DB_USERNAME'."
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
