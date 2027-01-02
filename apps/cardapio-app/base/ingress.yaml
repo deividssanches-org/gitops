@@ -21,8 +21,8 @@ spec:
                 name: cardapio-app
                 port:
                   number: 8080
-                  
-    - host: https://stable-pardon-unblended.ngrok-free.dev
+
+    - host: stable-pardon-unblended.ngrok-free.dev
       http:
         paths:
           - path: /
