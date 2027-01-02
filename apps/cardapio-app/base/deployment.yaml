@@ -57,6 +57,17 @@ spec:
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
+          # Medido localmente em 02/01/2027: RSS ~225 MB após menu/login/admin
+          # com a JVM dimensionada no Dockerfile (heap máximo de 192 MB).
+          # Request perto do uso real; limit com folga para heap + metaspace +
+          # threads, sem deixar a JVM dimensionar pelo tamanho do host.
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
           envFrom:
             - configMapRef:
                 name: cardapio-app-config

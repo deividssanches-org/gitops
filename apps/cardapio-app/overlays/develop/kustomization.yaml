@@ -20,10 +20,16 @@ patches:
       - op: replace
         path: /spec/tls/0/hosts/0
         value: cardapio-dev.mac.test
+  - target:
+      kind: Ingress
+      name: cardapio-ingress-ngrok
+    patch: |-
       - op: replace
-        path: /spec/rules/1/http/paths/0/path
+        path: /spec/rules/0/http/paths/0/path
         value: /cardapio-dev(/|$)(.*)
-        
+      - op: replace
+        path: /metadata/annotations/nginx.ingress.kubernetes.io~1x-forwarded-prefix
+        value: /cardapio-dev
   - target:
       kind: Secret
       name: cardapio-app-env
@@ -50,4 +56,7 @@ patches:
         value: jdbc:postgresql://postgres.postgres.svc.cluster.local:5432/cardapio-dev
       - op: replace
         path: /data/RESTAURANTE_NOME
-        value: "Restaurante da Naia"                                    
+        value: "Restaurante da Naia"
+      - op: add
+        path: /data/SESSION_COOKIE_NAME
+        value: CARDAPIO_DEV_SESSION

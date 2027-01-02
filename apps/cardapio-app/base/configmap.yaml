@@ -7,3 +7,7 @@ data:
   DB_URL: "jdbc:postgresql://postgres.postgres.svc.cluster.local:5432/cardapio"
   DB_DDL_AUTO: "update"
   RESTAURANTE_NOME: "Restaurante da Naia"
+  # Nome do cookie de sessão por ambiente: dev/stg/prd dividem o host do ngrok
+  # e o cookie vale para a raiz, então nomes distintos evitam um ambiente
+  # sobrescrever a sessão do outro. Base = prd; overlays ajustam dev/stg.
+  SESSION_COOKIE_NAME: "CARDAPIO_PRD_SESSION"
