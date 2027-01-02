@@ -5,8 +5,17 @@ metadata:
   annotations:
     nginx.ingress.kubernetes.io/proxy-body-size: "20m"
     nginx.ingress.kubernetes.io/ssl-redirect: "false"
-    nginx.ingress.kubernetes.io/use-regex: "true"
-    nginx.ingress.kubernetes.io/rewrite-target: /$2    
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      if ($request_uri ~* "^/cardapio-(dev|stg|prd)(/.*|$)") {
+        set $env_prefix /cardapio-$1;
+        rewrite ^/cardapio-(dev|stg|prd)(/.*)$ $2 break;
+        rewrite ^/cardapio-(dev|stg|prd)$ / break;
+      }
+      proxy_set_header Accept-Encoding "";
+      sub_filter_once off;
+      sub_filter 'href="/' 'href="$env_prefix/';
+      sub_filter 'src="/' 'src="$env_prefix/';
+      sub_filter 'action="/' 'action="$env_prefix/';
 spec:
   ingressClassName: nginx
   tls:
@@ -23,42 +32,13 @@ spec:
                 name: cardapio-app
                 port:
                   number: 8080
-
     - host: unmolded-overgrown-skimming.ngrok-free.dev
       http:
         paths:
-          - path: /
+          - path: /cardapio-prd
             pathType: Prefix
             backend:
               service:
                 name: cardapio-app
                 port:
-                  number: 8080                  
-
-# Caso queira utilizar Traefik:
-# apiVersion: networking.k8s.io/v1
-# kind: Ingress
-# metadata:
-#   name: cardapio-ingress
-#   namespace: cardapio
-#   annotations:
-#     traefik.ingress.kubernetes.io/router.entrypoints: websecure
-#     traefik.ingress.kubernetes.io/router.tls: "true"
-# spec:
-#   ingressClassName: traefik
-#   tls:
-#     - hosts:
-#         - cardapio.mac.test
-#       # Se tiver um certificado próprio (ex.: mkcert), descomente a linha abaixo:
-#       # secretName: cardapio-mac-test-tls
-#   rules:
-#     - host: cardapio.mac.test
-#       http:
-#         paths:
-#           - path: /
-#             pathType: Prefix
-#             backend:
-#               service:
-#                 name: cardapio-app  
-#                 port:
-#                   number: 8080
+                  number: 8080

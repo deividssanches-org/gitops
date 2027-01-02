@@ -22,7 +22,7 @@ patches:
         value: cardapio-dev.mac.test
       - op: replace
         path: /spec/rules/1/http/paths/0/path
-        value: /cardapio-stg(/|$)(.*)
+        value: /cardapio-prd
 
   - target:
       kind: Secret
