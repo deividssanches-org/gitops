@@ -5,42 +5,32 @@ metadata:
   annotations:
     nginx.ingress.kubernetes.io/proxy-body-size: "20m"
     nginx.ingress.kubernetes.io/ssl-redirect: "false"
-    nginx.ingress.kubernetes.io/configuration-snippet: |
-      rewrite ^(/cardapio-(?:dev|stg|prd))$ $1/ permanent;
-      if ($request_uri ~* "^/cardapio-(dev|stg|prd)(/.*)$") {
-        set $env_prefix /cardapio-$1;
-        rewrite ^/cardapio-(dev|stg|prd)(/.*)$ $2 break;
-      }
-      proxy_set_header Accept-Encoding "";
-      sub_filter_types text/css application/javascript;
-      sub_filter_last_modified off;
-      sub_filter_once off;
-      sub_filter 'href="/' 'href="$env_prefix/';
-      sub_filter "href='/" "href='$env_prefix/";
-      sub_filter 'src="/' 'src="$env_prefix/';
-      sub_filter "src='/" "src='$env_prefix/";
-      sub_filter 'action="/' 'action="$env_prefix/';
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
 spec:
   ingressClassName: nginx
   tls:
     - hosts:
         - cardapio.mac.test
   rules:
+    # Local (raiz /)
     - host: cardapio.mac.test
       http:
         paths:
-          - path: /
-            pathType: Prefix
+          - path: /()(.*)
+            pathType: ImplementationSpecific
             backend:
               service:
                 name: cardapio-app
                 port:
                   number: 8080
+
+    # Ngrok (subcaminho)
     - host: unmolded-overgrown-skimming.ngrok-free.dev
       http:
         paths:
-          - path: /cardapio-prd
-            pathType: Prefix
+          - path: /cardapio-prd(/|$)(.*)
+            pathType: ImplementationSpecific
             backend:
               service:
                 name: cardapio-app

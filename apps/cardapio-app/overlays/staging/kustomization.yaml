@@ -22,11 +22,11 @@ patches:
         value: cardapio-dev.mac.test
       - op: replace
         path: /spec/rules/1/http/paths/0/path
-        value: /cardapio-prd
+        value: /cardapio-stg
 
   - target:
       kind: Secret
-      name: cardapio-app-env
+      name: cardapio-app-env 
       namespace: cardapio-app
     patch: |-
       apiVersion: v1
