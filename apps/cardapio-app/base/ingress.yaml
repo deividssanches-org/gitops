@@ -12,15 +12,14 @@ metadata:
         rewrite ^/cardapio-(dev|stg|prd)(/.*)$ $2 break;
       }
       proxy_set_header Accept-Encoding "";
-      sub_filter_types text/html text/css application/javascript;
+      sub_filter_types text/css application/javascript;
+      sub_filter_last_modified off;
       sub_filter_once off;
       sub_filter 'href="/' 'href="$env_prefix/';
       sub_filter "href='/" "href='$env_prefix/";
       sub_filter 'src="/' 'src="$env_prefix/';
       sub_filter "src='/" "src='$env_prefix/";
       sub_filter 'action="/' 'action="$env_prefix/';
-      sub_filter 'url(/' 'url($env_prefix/';
-      sub_filter 'url("/' 'url("$env_prefix/';
 spec:
   ingressClassName: nginx
   tls:
