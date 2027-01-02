@@ -6,16 +6,21 @@ metadata:
     nginx.ingress.kubernetes.io/proxy-body-size: "20m"
     nginx.ingress.kubernetes.io/ssl-redirect: "false"
     nginx.ingress.kubernetes.io/configuration-snippet: |
-      if ($request_uri ~* "^/cardapio-(dev|stg|prd)(/.*|$)") {
+      rewrite ^(/cardapio-(?:dev|stg|prd))$ $1/ permanent;
+      if ($request_uri ~* "^/cardapio-(dev|stg|prd)(/.*)$") {
         set $env_prefix /cardapio-$1;
         rewrite ^/cardapio-(dev|stg|prd)(/.*)$ $2 break;
-        rewrite ^/cardapio-(dev|stg|prd)$ / break;
       }
       proxy_set_header Accept-Encoding "";
+      sub_filter_types text/html text/css application/javascript;
       sub_filter_once off;
       sub_filter 'href="/' 'href="$env_prefix/';
+      sub_filter "href='/" "href='$env_prefix/";
       sub_filter 'src="/' 'src="$env_prefix/';
+      sub_filter "src='/" "src='$env_prefix/";
       sub_filter 'action="/' 'action="$env_prefix/';
+      sub_filter 'url(/' 'url($env_prefix/';
+      sub_filter 'url("/' 'url("$env_prefix/';
 spec:
   ingressClassName: nginx
   tls:
