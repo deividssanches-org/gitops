@@ -16,10 +16,13 @@ patches:
     patch: |-
       - op: replace
         path: /spec/rules/0/host
-        value: cardapio-stg.mac.test
+        value: cardapio-dev.mac.test
       - op: replace
         path: /spec/tls/0/hosts/0
-        value: cardapio-stg.mac.test    
+        value: cardapio-dev.mac.test
+      - op: replace
+        path: /spec/rules/1/http/paths/0/path
+        value: /cardapio-stg(/|$)(.*)
 
   - target:
       kind: Secret

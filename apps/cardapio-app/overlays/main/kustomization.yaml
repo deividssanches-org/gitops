@@ -16,10 +16,13 @@ patches:
     patch: |-
       - op: replace
         path: /spec/rules/0/host
-        value: cardapio-prd.mac.test
+        value: cardapio-dev.mac.test
       - op: replace
         path: /spec/tls/0/hosts/0
-        value: cardapio-prd.mac.test    
+        value: cardapio-dev.mac.test
+      - op: replace
+        path: /spec/rules/1/http/paths/0/path
+        value: /cardapio-prd(/|$)(.*)
   - target:
       kind: Secret
       name: cardapio-app-env
