@@ -22,7 +22,7 @@ spec:
                 port:
                   number: 8080
 
-    - host: stable-pardon-unblended.ngrok-free.dev
+    - host: unmolded-overgrown-skimming.ngrok-free.dev
       http:
         paths:
           - path: /
