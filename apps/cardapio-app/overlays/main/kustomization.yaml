@@ -10,19 +10,7 @@ images:
 namePrefix: prd-
 
 patches:
-  - target:
-      kind: Ingress
-      name: cardapio-ingress # <-- Substitua pelo metadata.name real do seu Ingress
-    patch: |-
-      - op: replace
-        path: /spec/rules/0/host
-        value: cardapio-dev.mac.test
-      - op: replace
-        path: /spec/tls/0/hosts/0
-        value: cardapio-dev.mac.test
-      - op: replace
-        path: /spec/rules/1/http/paths/0/path
-        value: /cardapio-prd(/|$)(.*)
+  # Ingress e cookie de sessao: prd usa os valores da base, sem patch.
   - target:
       kind: Secret
       name: cardapio-app-env

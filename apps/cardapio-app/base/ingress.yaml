@@ -1,3 +1,13 @@
+# Dois Ingress separados porque as annotations valem para o Ingress inteiro,
+# e os dois acessos se comportam diferente:
+# - local: host próprio na raiz (sem prefixo)
+# - ngrok: mesmo host para todos os ambientes, separados por subcaminho
+#   (/cardapio-dev, /cardapio-stg, /cardapio-prd). O rewrite remove o prefixo
+#   e a annotation x-forwarded-prefix avisa a aplicação qual era o caminho
+#   original, para ela gerar links e redirects já com o prefixo
+#   (server.forward-headers-strategy=framework no cardapio-app).
+# Os valores abaixo são os de produção (prd); cada overlay ajusta host,
+# subcaminho e prefixo do seu ambiente.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -24,8 +34,21 @@ spec:
                 name: cardapio-app
                 port:
                   number: 8080
-
-    # Ngrok (subcaminho)
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: cardapio-ingress-ngrok
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "20m"
+    nginx.ingress.kubernetes.io/ssl-redirect: "false"
+    nginx.ingress.kubernetes.io/use-regex: "true"
+    nginx.ingress.kubernetes.io/rewrite-target: /$2
+    nginx.ingress.kubernetes.io/x-forwarded-prefix: /cardapio-prd
+spec:
+  ingressClassName: nginx
+  rules:
+    # Ngrok (subcaminho por ambiente; host gratuito pode mudar, conferir no sync)
     - host: unmolded-overgrown-skimming.ngrok-free.dev
       http:
         paths:
